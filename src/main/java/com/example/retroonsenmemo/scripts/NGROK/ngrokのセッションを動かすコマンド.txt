@@ -1,0 +1,7 @@
+localtunnel
+ngrok http 8080
+ngrokのセッションを動かすコマンド：
+ngrok start --all --config C:\Users\hirok\ngrok.yml
+
+
+https://8b92efac1360.ngrok-free.app -> http://localhost:8000

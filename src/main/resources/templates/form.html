@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>温泉メモ追加</title>
+    <!-- 🔽 Google Fonts のレトロフォントを読み込み -->
+    <link href="https://fonts.googleapis.com/css2?family=Sawarabi+Mincho&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Yomogi&display=swap" rel="stylesheet">
+
+    <style>
+		@media screen and (max-width: 768px) {
+    body {
+        font-size: 0.95em;
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 1.8em;
+    }
+
+    li {
+           margin: 20px auto;
+    		padding: 15px;
+    		background-color: rgba(253, 245, 230, 0.7); /* 半透明ベージュ */
+    		border: 1px solid rgba(222, 184, 135, 0.6); /* 薄い枠線 */
+    		box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2); /* ふんわり浮かせる */
+    		width: 80%;
+    		border-radius: 10px;
+        }
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .add-link {
+        font-size: 1em;
+    }
+
+    .history-box ul {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .history-box li {
+        width: auto;
+        font-size: 0.9em;
+    }
+
+    input[type="text"], button {
+        width: 90%;
+        margin: 5px auto;
+        font-size: 1em;
+    }
+}
+		
+		
+		
+		
+		
+		
+		@font-face {
+    font-family: 'KouzanBrush';
+    src: url('/fonts/KouzanBrushFontGyousyo.woff') format('woff');
+}
+
+h1 {
+    font-family: 'KouzanBrush', 'Yu Mincho', serif;
+    font-size: 2.6em;
+    color: rgb(0, 0, 0);
+    letter-spacing: 2px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+}
+		
+        body {
+            text-align: center;
+            font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'MS Mincho', serif;
+            background-color: #fffaf0;
+            color: #3e2f1c;
+            
+        /* 🔽 背景画像の設定 */
+            background-image: url("/images/ontake.jpeg"); /* 好きな画像を配置 */
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+            z-index: 0;    
+        }
+        
+        form {
+   		 	display: inline-block;
+    		text-align: left;
+    		padding: 20px;
+    		border: 2px solid #8b4513;
+    		background-color: rgba(253, 245, 230, 0.8); /* ← 半透明に変更 */
+    		border-radius: 10px;
+    		box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+		}
+
+		input, textarea {
+    		width: 100%;
+    		padding: 5px;
+    		font-size: 1em;
+    		background-color: rgba(255, 255, 255, 0.7); /* ← 半透明に変更 */
+    		border: 1px solid #ccc;
+    		border-radius: 5px;
+		}
+
+		button {
+    		margin-top: 15px;
+    		padding: 10px 20px;
+    		background-color: rgba(245, 222, 179, 0.8); /* ← 半透明に変更 */
+    		border: 2px solid #8b4513;
+    		color: #3e2f1c;
+    		font-family: 'Yu Mincho', serif;
+    		cursor: pointer;
+    		border-radius: 5px;
+		}
+
+		button:hover {
+    		background-color: rgba(255, 228, 181, 0.9); /* ← hoverも半透明 */
+		}
+
+		back-button {
+			 background-color: rgba(245, 222, 179, 0.8); /* ← 半透明に変更 */
+			 border: 2px solid #8b4513;
+			 color: #3e2f1c;
+			 text-decoration: none;
+			 font-weight: bold;
+			 border-radius: 5px;
+		}
+
+		.back-button:hover {
+    		background-color: rgba(255, 228, 181, 0.9);
+		}
+        
+        label {
+            display: block;
+            margin: 10px 0;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 5px;
+            font-size: 1em;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #f5deb3;
+            border: 2px solid #8b4513;
+            color: #3e2f1c;
+            font-family: 'Yu Mincho', serif;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #ffe4b5;
+        }
+        .header-image {
+            width: 120px;
+            margin-bottom: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #f5deb3;
+            border: 2px solid #8b4513;
+            color: #3e2f1c;
+            font-family: 'Yu Mincho', serif;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+        .back-button:hover {
+            background-color: #ffe4b5;
+        }
+        .rating {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .rating label {
+            font-size: 1.2em;
+            cursor: pointer;
+        }
+        .rating input[type="radio"] {
+            margin-right: 5px;
+        }
+        @keyframes fadeInInk {
+    0% {
+        opacity: 0;
+        transform: scale(0.95);
+        filter: blur(4px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+}
+
+.onsen-message {
+    font-family: 'KouzanBrush', 'Yu Mincho', serif;
+    font-size: 2.4em;
+    color: #2c2c2c;
+    margin-top: 30px;
+    opacity: 0;
+    animation: fadeInInk 2.5s ease-out forwards;
+}
+        
+        
+    </style>
+    <script>
+        function clearImage() {
+            document.getElementById("imageFile").value = "";
+        }
+    </script>
+</head>
+<body>
+    
+    <h1 th:text="${onsenMemo.id == null ? '♨️新しい温泉を　登録' : '♨️登録内容の変更'}"></h1>
+    <div th:if="${errorMessage}" style="color: red; font-weight: bold; margin-bottom: 10px;">
+    <p th:text="${errorMessage}"></p>
+    </div>
+    <div th:if="${errorMessage}" style="color: red; font-weight: bold; margin: 10px;">
+    	<p th:text="${errorMessage}"></p>
+    </div>
+    <form th:action="@{/save}" th:object="${onsenMemo}" method="post" enctype="multipart/form-data">
+
+        <!-- 🔽 編集時の上書き対応：IDを隠しフィールドで保持 -->
+        <input type="hidden" th:field="*{id}" />
+
+        <label>温泉名: <input type="text" th:field="*{name}" required /></label>
+        <label>場所: <input type="text" th:field="*{location}" required /></label>
+        <label>近くの山: <input type="text" th:field="*{mountain}" placeholder="例：御嶽山、高尾山" /></label>
+        <label>感想: <textarea th:field="*{comment}" required></textarea></label>
+        <label>評価度:</label>
+        <div class="rating">
+            <label><input type="radio" th:field="*{rating}" value="1" />★</label>
+            <label><input type="radio" th:field="*{rating}" value="2" />★★</label>
+            <label><input type="radio" th:field="*{rating}" value="3" />★★★</label>
+            <label><input type="radio" th:field="*{rating}" value="4" />★★★★</label>
+            <label><input type="radio" th:field="*{rating}" value="5" />★★★★★</label>
+        </div>
+        <label>公式サイトURL: <input type="url" th:field="*{url}" placeholder="https://example.com" /></label>
+
+        <!-- 🔽 写真選択＋キャンセルボタン -->
+        <label>
+            写真: 
+            <input type="file" id="imageFile" name="imageFile" accept=".jpg, .jpeg, .png, image/jpeg, image/png" />
+            <button type="button" onclick="clearImage()">写真を取り消す</button>
+        </label>
+
+        <button type="submit">保存</button>
+        <a href="/home" class="back-button">一覧に戻る</a>
+    </form>
+</body>
+</html>

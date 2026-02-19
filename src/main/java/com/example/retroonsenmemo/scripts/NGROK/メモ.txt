@@ -1,0 +1,8 @@
+
+ngrok http 8080　をコマンドプロンプトで入力する
+
+
+
+
+
+パス：31Q1FNlo3YF8yXrqhhZSZh58diT_5GaFTP5S6xaER1kSLDVGd

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温泉メモ帳</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Sawarabi+Mincho&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Yomogi&display=swap" rel="stylesheet">
+
+    <style>
+        /* スマホ対応 */
+        @media screen and (max-width: 768px) {
+            body { font-size: 0.95em; padding: 10px; }
+            h1 { font-size: 1.8em; }
+            li { width: 95%; padding: 10px; margin: 10px auto; }
+            img { max-width: 100%; height: auto; }
+            .add-link { font-size: 1em; }
+            .history-box ul { flex-direction: column; align-items: center; }
+            .history-box li { width: auto; font-size: 0.9em; }
+            input[type="text"], button { width: 90%; margin: 5px auto; font-size: 1em; }
+        }
+
+        @font-face {
+            font-family: 'KouzanBrush';
+            src: url('/fonts/KouzanBrushFontGyousyo.woff') format('woff');
+        }
+
+        h1 {
+            font-family: 'KouzanBrush', 'Yu Mincho', serif;
+            font-size: 2.6em;
+            color: rgb(0, 0, 0);
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        body {
+            font-family: 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+            background-color: #fffaf0;
+            text-align: center;
+            color: #3e2f1c;
+            background-image: url("/images/tateyama.jpeg");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        ul { list-style: none; padding: 0; }
+        li {
+            margin: 20px auto;
+            padding: 15px;
+            background-color: rgba(253, 245, 230, 0.7);
+            border: 1px solid rgba(222, 184, 135, 0.6);
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+            width: 80%;
+            border-radius: 10px;
+        }
+
+        img { margin-top: 10px; max-width: 300px; border-radius: 5px; }
+
+        a { display: inline-block; margin-bottom: 20px; text-decoration: none; color: #8b4513; font-weight: bold; }
+
+        .link-icon::before { content: "🔗 "; margin-right: 5px; }
+        .link-icon { color: #8b4513; text-decoration: none; font-weight: bold; }
+        .link-icon:hover { text-decoration: underline; }
+
+        .add-link {
+            display: inline-block; padding: 10px 20px;
+            background-color: rgba(139, 69, 19, 0.85);
+            color: #fffaf0;
+            border: 2px solid #deb887;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-family: 'Yomogi', 'Sawarabi Mincho', serif;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+        }
+        .add-link:hover {
+            background-color: rgba(160, 82, 45, 0.95);
+            font-size: 1.3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+        }
+
+        .highlight { background-color: yellow; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+        .no-results { color: red; font-weight: bold; margin: 20px; }
+
+        .history-box {
+            margin: 20px auto; width: 80%;
+            background-color: #f5f5dc;
+            border: 1px dashed #8b4513;
+            padding: 10px; border-radius: 10px;
+        }
+        .history-box ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+        .history-box li {
+            background-color: #fff8dc;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            border: 1px solid #deb887;
+        }
+
+        .send-link { margin-left: 10px; color: #8b4513; font-weight: bold; text-decoration: none; }
+        .send-link:hover { color: #a0522d; }
+
+        /* 成功・失敗メッセージのスタイル */
+        .message-success { color: green; font-weight: bold; margin: 20px; }
+        .message-error { color: red; font-weight: bold; margin: 20px; }
+    </style>
+</head>
+<body>
+	<button onclick="document.getElementById('bgmPlayer').play()">🎵 湯けむりの音を聴く</button>
+    <audio id="bgmPlayer" autoplay loop >
+        <source src="/bgm/healing3.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ✅ 成功メッセージ -->
+    <div th:if="${successMessage}" class="message-success">
+        <span th:text="${successMessage}"></span>
+    </div>
+
+    <!-- ❌ 失敗メッセージ -->
+    <div th:if="${errorMessage}" class="message-error">
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <h1>♨️ 温泉メモ</h1>
+    <a href="/new" class="add-link">📒 新しい温泉を追加</a>
+
+    <!-- 検索フォーム -->
+    <form action="/search" method="get" style="margin-bottom: 20px;" onsubmit="return validateSearch()">
+        <input type="text" id="keywordInput" name="keyword" placeholder="場所や山名で検索" style="padding: 5px; font-size: 1em;" />
+        <button type="submit" style="padding: 5px 10px;">🔍 検索</button>
+    </form>
+    
+    <!-- 並び替えリンク -->
+<div style="margin: 20px;">
+    <a href="/home?sort=desc" class="add-links">⭐ 高評価順に並び替え</a>
+    <a href="/home?sort=asc" class="add-links">⭐ 低評価順に並び替え</a>
+</div>
+
+    <!-- 検索キーワード表示 -->
+    <div th:if="${keyword}">
+        <p>検索キーワード: <span class="highlight" th:text="${keyword}"></span></p>
+    </div>
+
+    <!-- 検索結果ゼロ -->
+    <div th:if="${noResults}" class="no-results">
+        該当する温泉は見つかりませんでした。
+    </div>
+
+    <!-- 検索履歴 -->
+    <div th:if="${searchHistory}" class="history-box">
+        <p>過去の検索キーワード：</p>
+        <ul>
+            <li th:each="word : ${searchHistory}" th:text="${word}"></li>
+        </ul>
+    </div>
+
+    <!-- 温泉リスト -->
+    <ul>
+        <li th:each="onsen, stat : ${onsens}">
+            <div>
+                <a th:href="@{'/edit/' + ${onsen.id}}">✏️ 編集</a>
+                <a th:href="@{'/delete/' + ${onsen.id}}" onclick="return confirm('本当に削除しますか？');">🗑️ 削除</a>
+                <a href="javascript:void(0);" th:onclick="'toggleMailForm(' + ${stat.index} + ')'" class="send-link">📤 この温泉を送信</a>
+            	<a th:href="@{'/export/pdf?ids=' + ${onsen.id}}" >📄 PDFに出力</a>
+            </div>
+            
+
+            <!-- 📮 メール入力フォーム -->
+            <form th:action="@{/send-mail-single}" method="post" th:id="|mailForm${stat.index}|" class="mail-form" style="display: none;">
+                <input type="hidden" name="onsenId" th:value="${onsen.id}" />
+                <input type="email" name="email" placeholder="送信先メールアドレス" required />
+                <button type="submit">📮 送信する</button>
+            </form>
+
+                       <!-- 温泉情報の表示 -->
+            <span>温泉名：</span><strong th:text="${onsen.name}"></strong><br>
+            場所：<span th:text="${onsen.location}">場所</span><br>
+            感想：<em th:text="${onsen.comment}">感想</em><br>
+
+            <!-- 山情報 -->
+            <div th:if="${#strings.isEmpty(onsen.mountain)}">
+             近くの山：<span style="color: #808000;">山なし,,,山梨じゃないよ...</span><br>
+            </div>
+            <div th:if="${!#strings.isEmpty(onsen.mountain)}">
+                <span>近くの山: <strong th:text="${onsen.mountain}"></strong></span><br>
+            </div>
+
+            <!-- 評価表示 -->
+            <div class="rating-display" th:switch="${onsen.rating}">
+                評価：
+                <span th:case="1">★☆☆☆☆</span>
+                <span th:case="2">★★☆☆☆</span>
+                <span th:case="3">★★★☆☆</span>
+                <span th:case="4">★★★★☆</span>
+                <span th:case="5">★★★★★</span>
+                <span th:case="*">評価なし</span>
+            </div>
+
+            <!-- 公式サイトリンク -->
+            <div th:if="${!#strings.isEmpty(onsen.url)}">
+                <a th:href="${onsen.url}" target="_blank" class="link-icon">公式サイトを見る</a>
+            </div>
+            <div th:if="${#strings.isEmpty(onsen.url)}">
+                <span style="color: rgb(128, 128, 0);">公式サイトなし</span>
+            </div>
+
+            <!-- 温泉画像 -->
+            <div>
+                <img th:if="${onsen.imagePath}" th:src="@{${onsen.imagePath}}" alt="温泉写真" />
+            </div>
+        </li>
+    </ul>
+
+    <!-- JavaScript -->
+    <script th:inline="javascript">
+        // メールフォームの表示切り替え
+        function toggleMailForm(index) {
+            const form = document.getElementById("mailForm" + index);
+            form.style.display = (form.style.display === "none" || form.style.display === "") ? "block" : "none";
+        }
+
+        // 検索入力チェック
+        function validateSearch() {
+            const input = document.getElementById("keywordInput").value.trim();
+            if (input === "") {
+                alert("検索キーワードを入力してください。");
+                return false;
+            }
+            return true;
+        }
+
+        // セッション維持（5分ごとにping）
+        window.onload = function() {
+            setInterval(() => {
+                fetch("/ping", { method: "GET", credentials: "include" });
+            }, 5 * 60 * 1000);
+        };
+    </script>
+</body>
+</html>
